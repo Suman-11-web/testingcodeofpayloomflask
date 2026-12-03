@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Checkout</h1>
+<p>{{ product }} · ₹{{ "%.2f"|format(order.amount_paise / 100) }}</p>
+<p>Order <code>{{ order.id }}</code></p>
+<button id="pay" data-key="{{ api_key }}" data-order="{{ order.id }}"
+ data-title="{{ product }}" data-amount="{{ order.amount_paise / 100 }}"
+ data-result="{{ url_for('result', order_id=order.id) }}"
+ data-cancel="{{ url_for('failed', order_id=order.id) }}">Pay with PayLoom</button>
+<p id="message" role="status"></p>
+<p><a href="{{ url_for('result', order_id=order.id) }}">Check order status</a></p>
+<script defer src="https://payloom.pythonanywhere.com/payment.js"></script>
+<script defer src="{{ url_for('static', filename='checkout.js') }}"></script>
+{% endblock %}

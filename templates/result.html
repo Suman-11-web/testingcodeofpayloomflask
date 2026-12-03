@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+{% if order and order.status == "paid" %}
+  <h1>Payment successful</h1>
+  <p>Received ₹{{ "%.2f"|format(order.amount_paise / 100) }}.</p>
+  {% if order.reference %}<p>PayLoom reference <code>{{ order.reference }}</code></p>{% endif %}
+{% elif order and order.status in ["rejected", "expired"] %}
+  <h1>Payment {{ order.status }}</h1>
+  <p>{{ "PayLoom rejected the payment proof." if order.status == "rejected" else "The checkout expired." }}</p>
+{% elif order and order.status == "review" %}
+  <h1>Payment under review</h1><p>PayLoom received the UTR. Check again after verification.</p>
+{% elif order and order.status == "cod" %}
+  <h1>Cash on delivery confirmed</h1><p>Payment is due on delivery.</p>
+{% elif cancelled %}
+  <h1>Checkout cancelled</h1><p>You left the checkout.</p>
+{% elif order %}
+  <h1>Waiting for payment confirmation</h1>
+  <p>If you have already paid, check this order again in a moment.</p>
+{% else %}
+  <h1>Checkout returned</h1><p>Open the status link in your checkout tab to view your order.</p>
+{% endif %}
+{% if order %}
+  <p>Order <code>{{ order.id }}</code></p>
+  <p><a href="{{ url_for('result', order_id=order.id) }}">Refresh order status</a></p>
+{% else %}
+  <script defer src="{{ url_for('static', filename='return.js') }}"></script>
+{% endif %}
+<p><a href="{{ url_for('shop') }}">Back to shop</a></p>
+{% endblock %}
